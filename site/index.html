@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Beschrijvende statistiek – apps bij de workshop</title>
+  <!-- Start page of the workshop apps. Source: site/index.html; export_site.R copies it to
+       docs/index.html and fills in the date. No external fonts, scripts or trackers. -->
+  <style>
+    :root {
+      --bar: #2c3e50; --blue: #257de0; --blue-dark: #1b64be; --blue-light: #eef5fd;
+      --text: #1f2a36; --muted: #555; --line: #dde3ea; --bg: #f6f8fa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+           color: var(--text); background: var(--bg); line-height: 1.5; }
+    header { background: var(--bar); color: #fff; }
+    .bar { max-width: 62rem; margin: 0 auto; padding: 0.9rem 1.25rem; display: flex;
+           align-items: center; justify-content: space-between; gap: 1rem; }
+    .bar h1 { font-size: 1.25rem; margin: 0; font-weight: 700; }
+    .lang { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 0.4rem;
+            overflow: hidden; flex: none; }
+    .lang button { background: transparent; color: #fff; border: 0; padding: 0.25rem 0.75rem;
+                   font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: #fff; color: var(--bar); }
+    .lang button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+    main { max-width: 62rem; margin: 0 auto; padding: 1.5rem 1.25rem 2rem; }
+    .intro { font-size: 1.05rem; max-width: 46rem; margin: 0 0 1rem; }
+    .privacy { background: var(--blue-light); border-left: 4px solid var(--blue); padding: 0.75rem 1rem;
+               border-radius: 0 0.4rem 0.4rem 0; max-width: 46rem; margin-bottom: 1.6rem; }
+    .privacy p { margin: 0; }
+    .privacy p + p { margin-top: 0.4rem; }
+    .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.1rem; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 0.6rem; padding: 1.2rem 1.3rem;
+            display: flex; flex-direction: column; }
+    .card h2 { font-size: 1.2rem; margin: 0 0 0.4rem; display: flex; align-items: center; gap: 0.6rem; }
+    .num { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem;
+           border-radius: 50%; background: var(--blue); color: #fff; font-size: 0.95rem; flex: none; }
+    .card p { margin: 0 0 0.6rem; }
+    .card ul { margin: 0 0 1.1rem; padding-left: 1.2rem; color: var(--muted); font-size: 0.95rem; }
+    .card li { margin-bottom: 0.25rem; }
+    .open { margin-top: auto; align-self: flex-start; background: var(--blue); color: #fff; text-decoration: none;
+            font-weight: 600; padding: 0.55rem 1.1rem; border-radius: 0.4rem; }
+    .open:hover { background: var(--blue-dark); }
+    .open:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+    h3 { font-size: 1.05rem; margin: 2rem 0 0.5rem; }
+    .tips { margin: 0; padding-left: 1.2rem; max-width: 46rem; }
+    .tips li { margin-bottom: 0.4rem; }
+    footer { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem 2rem; color: var(--muted); font-size: 0.85rem; }
+    @media (max-width: 30rem) { .bar h1 { font-size: 1.05rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <h1 data-i18n="heading">Beschrijvende statistiek – apps bij de workshop</h1>
+      <div class="lang" role="group" aria-label="Taal / Language">
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+        <button type="button" data-lang="nl" aria-pressed="true" lang="nl">NL</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p class="intro" data-i18n="intro">Twee apps om data te controleren, te verkennen en te beschrijven. Ze werken in je browser: je hoeft niets te installeren.</p>
+
+    <div class="privacy">
+      <p><strong data-i18n="privacy_head">Je data blijven op je eigen computer.</strong>
+        <span data-i18n="privacy_1">Een bestand dat je uploadt, wordt in je browser verwerkt en niet naar een server gestuurd.</span></p>
+      <p data-i18n="privacy_2">Upload toch geen namen, studentnummers, e-mailadressen of andere gegevens die naar een persoon leiden.</p>
+    </div>
+
+    <div class="apps">
+      <section class="card" aria-labelledby="app1">
+        <h2 id="app1"><span class="num">1</span><span data-i18n="app1_title">Beschrijvende statistiek</span></h2>
+        <p data-i18n="app1_text">Grafieken en kengetallen: eerst kijken naar de verdelingen, dan samenvatten in getallen.</p>
+        <ul>
+          <li data-i18n="app1_li1">Data uploaden, intypen of een voorbeeld kiezen</li>
+          <li data-i18n="app1_li2">Histogram, boxplot, spreidingsdiagram, staafdiagram, Likertdiagram en meer</li>
+          <li data-i18n="app1_li3">Centrum, spreiding, vorm en frequentietabellen, met de berekening stap voor stap</li>
+        </ul>
+        <a class="open" href="descriptives/" target="_blank" rel="noopener" data-i18n="open">Open de app</a>
+      </section>
+
+      <section class="card" aria-labelledby="app2">
+        <h2 id="app2"><span class="num">2</span><span data-i18n="app2_title">Data-integriteit</span></h2>
+        <p data-i18n="app2_text">Controleer je data voordat je ze analyseert: fouten, ontbrekende waarden, uitschieters, vorm en spreiding.</p>
+        <ul>
+          <li data-i18n="app2_li1">Waarden controleren en dubbele records vinden</li>
+          <li data-i18n="app2_li2">Ontbrekende waarden en uitschieters, met een logboek van je beslissingen</li>
+          <li data-i18n="app2_li3">Concepttekst voor je methodesectie en opgeschoonde data om te downloaden</li>
+        </ul>
+        <a class="open" href="data-integrity/" target="_blank" rel="noopener" data-i18n="open">Open de app</a>
+      </section>
+    </div>
+
+    <h3 data-i18n="tips_head">Goed om te weten</h3>
+    <ul class="tips">
+      <li data-i18n="tip1">De eerste keer laden duurt even, soms tot een minuut: de app haalt R binnen in je browser. Daarna gaat het sneller.</li>
+      <li data-i18n="tip2">Gebruik een laptop met een recente versie van Chrome, Edge, Firefox of Safari.</li>
+      <li data-i18n="tip3">Elke app opent in een nieuw tabblad en heeft rechtsboven een eigen knop EN/NL.</li>
+      <li data-i18n="tip4">Loopt een app vast? Laad de pagina opnieuw. Je instellingen en beslissingen zijn dan weg: download eerst wat je wilt bewaren.</li>
+    </ul>
+  </main>
+
+  <footer><span data-i18n="updated">Bijgewerkt op</span> {{BUILD_DATE}}</footer>
+
+  <script>
+    (function () {
+      var texts = {
+        nl: {
+          title: "Beschrijvende statistiek – apps bij de workshop",
+          heading: "Beschrijvende statistiek – apps bij de workshop",
+          intro: "Twee apps om data te controleren, te verkennen en te beschrijven. Ze werken in je browser: je hoeft niets te installeren.",
+          privacy_head: "Je data blijven op je eigen computer.",
+          privacy_1: "Een bestand dat je uploadt, wordt in je browser verwerkt en niet naar een server gestuurd.",
+          privacy_2: "Upload toch geen namen, studentnummers, e-mailadressen of andere gegevens die naar een persoon leiden.",
+          app1_title: "Beschrijvende statistiek",
+          app1_text: "Grafieken en kengetallen: eerst kijken naar de verdelingen, dan samenvatten in getallen.",
+          app1_li1: "Data uploaden, intypen of een voorbeeld kiezen",
+          app1_li2: "Histogram, boxplot, spreidingsdiagram, staafdiagram, Likertdiagram en meer",
+          app1_li3: "Centrum, spreiding, vorm en frequentietabellen, met de berekening stap voor stap",
+          app2_title: "Data-integriteit",
+          app2_text: "Controleer je data voordat je ze analyseert: fouten, ontbrekende waarden, uitschieters, vorm en spreiding.",
+          app2_li1: "Waarden controleren en dubbele records vinden",
+          app2_li2: "Ontbrekende waarden en uitschieters, met een logboek van je beslissingen",
+          app2_li3: "Concepttekst voor je methodesectie en opgeschoonde data om te downloaden",
+          open: "Open de app",
+          tips_head: "Goed om te weten",
+          tip1: "De eerste keer laden duurt even, soms tot een minuut: de app haalt R binnen in je browser. Daarna gaat het sneller.",
+          tip2: "Gebruik een laptop met een recente versie van Chrome, Edge, Firefox of Safari.",
+          tip3: "Elke app opent in een nieuw tabblad en heeft rechtsboven een eigen knop EN/NL.",
+          tip4: "Loopt een app vast? Laad de pagina opnieuw. Je instellingen en beslissingen zijn dan weg: download eerst wat je wilt bewaren.",
+          updated: "Bijgewerkt op"
+        },
+        en: {
+          title: "Descriptive statistics – workshop apps",
+          heading: "Descriptive statistics – workshop apps",
+          intro: "Two apps to check, explore and describe data. They work in your browser: you do not need to install anything.",
+          privacy_head: "Your data stay on your own computer.",
+          privacy_1: "A file that you upload is processed in your browser and is not sent to a server.",
+          privacy_2: "Still, do not upload names, student numbers, e-mail addresses or other data that lead to a person.",
+          app1_title: "Descriptive statistics",
+          app1_text: "Graphs and summary statistics: first look at the distributions, then summarise them in numbers.",
+          app1_li1: "Upload data, type numbers or choose an example",
+          app1_li2: "Histogram, boxplot, scatter plot, bar chart, Likert chart and more",
+          app1_li3: "Centre, spread, shape and frequency tables, with the computation step by step",
+          app2_title: "Data integrity",
+          app2_text: "Check your data before you analyse them: errors, missing values, outliers, shape and spread.",
+          app2_li1: "Check values and find duplicate records",
+          app2_li2: "Missing values and outliers, with a log of your decisions",
+          app2_li3: "Draft text for your method section and cleaned data to download",
+          open: "Open the app",
+          tips_head: "Good to know",
+          tip1: "The first time, loading takes a while, sometimes up to a minute: the app loads R into your browser. After that it is faster.",
+          tip2: "Use a laptop with a recent version of Chrome, Edge, Firefox or Safari.",
+          tip3: "Each app opens in a new tab and has its own EN/NL switch at the top right.",
+          tip4: "Does an app hang? Reload the page. Your settings and decisions are then lost: first download what you want to keep.",
+          updated: "Updated on"
+        }
+      };
+
+      function setLang(lang) {
+        var t = texts[lang] || texts.nl;
+        document.documentElement.lang = lang;
+        document.title = t.title;
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (t[key] !== undefined) el.textContent = t[key];
+        });
+        document.querySelectorAll(".lang button").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+        });
+        try { localStorage.setItem("workshop-apps-lang", lang); } catch (e) {}
+      }
+
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+      });
+
+      // Opens in Dutch; a choice made earlier in this browser is remembered
+      var saved = null;
+      try { saved = localStorage.getItem("workshop-apps-lang"); } catch (e) {}
+      if (saved === "en") setLang("en");
+    })();
+  </script>
+</body>
+</html>
