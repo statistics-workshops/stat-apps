@@ -51,8 +51,17 @@
 # used. The fixed texts inside the plots are ASCII-only.
 
 library(shiny)
-library(bslib)
+suppressPackageStartupMessages(library(bslib))   # no "masked from 'package:utils'" in the console
 library(ggplot2)
+
+# Downloads in Chrome and Edge under shinylive (Chromium issue 468227): without the
+# 'download' attribute, the browser takes the file name from the server. All download buttons
+# in this app use this version.
+downloadButton <- function(...) {
+  tag <- shiny::downloadButton(...)
+  tag$attribs$download <- NULL
+  tag
+}
 
 # ---- Settings ----------------------------------------------------------------
 

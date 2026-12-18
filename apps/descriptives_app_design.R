@@ -44,8 +44,17 @@
 # are used. The fixed texts inside the plots are ASCII-only.
 
 library(shiny)
-library(bslib)
+suppressPackageStartupMessages(library(bslib))   # no "masked from 'package:utils'" in the console
 library(ggplot2)
+
+# Downloads in Chrome and Edge under shinylive (Chromium issue 468227): without the
+# 'download' attribute, the browser takes the file name from the server. All download buttons
+# in this app use this version.
+downloadButton <- function(...) {
+  tag <- shiny::downloadButton(...)
+  tag$attribs$download <- NULL
+  tag
+}
 
 # ---- Settings ----------------------------------------------------------------
 
@@ -2109,11 +2118,29 @@ plot_scatter <- function(dd, xv, yv, split, line, marg, L, ed, band = FALSE, d =
   if (marg == "none" || facets) {
     return(main + labs(title = title, subtitle = sub))
   }
-  # distributions in the margins, on exactly the same axis ranges
+  # Distributions in the margins, on exactly the same axis ranges as the scatter plot.
+  # Density curves are computed with stats::density, so that their tails continue beyond the
+  # lowest and highest value instead of stopping abruptly. The axis of the curves or bars gets
+  # room above the highest point (the coordinate system has expand = FALSE, which would
+  # otherwise cut off the peak).
   thm_m <- theme_void(base_size = 13) + theme(legend.position = "none", plot.margin = margin(2, 12, 2, 8))
   if (marg == "density") {
-    top <- ggplot(sd, aes(x, colour = group, fill = group)) + geom_density(alpha = 0.25, linewidth = 0.8)
-    right <- ggplot(sd, aes(y = y, colour = group, fill = group)) + geom_density(alpha = 0.25, linewidth = 0.8)
+    dens <- function(v, g) {
+      if (length(v) < 2 || stats::sd(v) == 0) return(NULL)
+      d <- stats::density(v)
+      data.frame(pos = d$x, h = d$y, group = g)
+    }
+    dx <- do.call(rbind, lapply(lev, function(g) dens(sd$x[sd$group == g], g)))
+    dy <- do.call(rbind, lapply(lev, function(g) dens(sd$y[sd$group == g], g)))
+    if (is.null(dx) || is.null(dy)) return(main + labs(title = title, subtitle = sub))
+    dx$group <- factor(dx$group, levels = lev); dy$group <- factor(dy$group, levels = lev)
+    top <- ggplot(dx, aes(pos, h)) +
+      geom_ribbon(aes(ymin = 0, ymax = h, fill = group), alpha = 0.25, colour = NA) +
+      geom_line(aes(colour = group), linewidth = 0.8)
+    right <- ggplot(dy, aes(h, pos)) +
+      geom_ribbon(aes(xmin = 0, xmax = h, fill = group), alpha = 0.25, colour = NA, orientation = "y") +
+      geom_path(aes(colour = group), linewidth = 0.8)
+    top_max <- max(dx$h); right_max <- max(dy$h)
   } else {
     top <- ggplot(sd, aes(x, fill = group)) +
       geom_histogram(bins = max(5, min(40, grDevices::nclass.FD(sd$x))), colour = "white", linewidth = 0.3,
@@ -2121,11 +2148,13 @@ plot_scatter <- function(dd, xv, yv, split, line, marg, L, ed, band = FALSE, d =
     right <- ggplot(sd, aes(y = y, fill = group)) +
       geom_histogram(bins = max(5, min(40, grDevices::nclass.FD(sd$y))), colour = "white", linewidth = 0.3,
                      position = "stack")
+    top_max <- max(layer_data(top)$ymax, na.rm = TRUE)
+    right_max <- max(layer_data(right)$xmax, na.rm = TRUE)
   }
   top <- top + man_fill(cols) + man_colour(cols) +
-    coord_cartesian(xlim = xl, expand = FALSE) + scale_y_continuous(expand = expansion(mult = c(0, 0.05))) + thm_m
+    coord_cartesian(xlim = xl, ylim = c(0, 1.1 * top_max), expand = FALSE) + thm_m
   right <- right + man_fill(cols) + man_colour(cols) +
-    coord_cartesian(ylim = yl, expand = FALSE) + scale_x_continuous(expand = expansion(mult = c(0, 0.05))) + thm_m
+    coord_cartesian(xlim = c(0, 1.1 * right_max), ylim = yl, expand = FALSE) + thm_m
   legend <- NULL
   if (colour_groups) {
     gl <- ggplotGrob(main + theme(legend.position = "right", legend.direction = "vertical"))

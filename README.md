@@ -18,7 +18,8 @@ stat-apps/
 │   ├── descriptives_app_design.R     source of app 1 (edit here)
 │   └── data_integrity_app_design.R   source of app 2 (edit here)
 ├── site/
-│   └── index.html                    source of the start page (EN/NL, opens in NL)
+│   ├── index.html                    source of the start page (EN/NL, opens in NL)
+│   └── favicon.svg                   tab icon of the start page and the apps
 ├── export_site.R                     builds docs/ from apps/ and site/
 ├── docs/                             the website (built by export_site.R; do not edit by hand)
 └── README.md
@@ -39,8 +40,8 @@ stat-apps/
 3. **Clone it to your computer** with GitHub Desktop (File → Clone repository) or with
    `git clone`. Uploading through the GitHub website is not practical: the website has many
    files and folders.
-4. **Put the files in the folder**: `export_site.R`, `README.md`, `site/index.html`, and the two
-   app files in `apps/`.
+4. **Put the files in the folder**: `export_site.R`, `README.md`, `site/index.html`,
+   `site/favicon.svg`, and the two app files in `apps/`.
 5. **Build the website**: open the folder as an RStudio project (or set it as the working
    directory) and run
    ```r
@@ -57,7 +58,9 @@ stat-apps/
 7. **Push to GitHub**: commit all files (including `docs/`) and push.
 8. **Switch on GitHub Pages**: repository → Settings → Pages → *Build and deployment* →
    Source: *Deploy from a branch* → Branch: `main`, folder: `/docs` → Save.
-   After a few minutes the site is at `https://<your-username>.github.io/stat-apps/`.
+   After a few minutes the site is at `https://<account>.github.io/stat-apps/`, where
+  `<account>` is your user name or the name of the organisation that owns the repository
+  (here: `https://statistics-workshops.github.io/stat-apps/`).
 
 ## Updating an app
 

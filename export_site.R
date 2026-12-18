@@ -14,7 +14,9 @@
 #   2. Removes the old docs/ folder and exports every app into docs/<subdir>/.
 #   3. Adds <meta name="robots" content="noindex, nofollow"> to every page, so that search
 #      engines leave the pages out. This is not a protection: anyone with the link can open them.
-#   4. Copies the start page site/index.html to docs/index.html and fills in the date.
+#      Adds the tab icon site/favicon.svg to every page (if that file exists).
+#   4. Copies the start page site/index.html to docs/index.html and fills in the date. Other files
+#      in site/ (such as favicon.svg) are copied as they are.
 #   5. Adds docs/.nojekyll (GitHub Pages then serves all files as they are) and docs/versions.txt.
 #
 # Test locally afterwards with:
@@ -57,10 +59,11 @@ for (a in apps) {
            error = function(e) stop("R code in ", a$source, " cannot be read:\n", conditionMessage(e), call. = FALSE))
   # Which packages does the app load?
   code <- readLines(a$source, warn = FALSE, encoding = "UTF-8")
+  code_nc <- sub("#.*$", "", code)   # leave out comments
   used <- unique(c(
     sub(".*(library|require)\\(([A-Za-z0-9.]+)\\).*", "\\2",
-        grep("^\\s*(library|require)\\(", code, value = TRUE)),
-    unlist(regmatches(code, gregexpr("[A-Za-z][A-Za-z0-9.]*(?=::)", code, perl = TRUE)))))
+        unlist(regmatches(code_nc, gregexpr("(library|require)\\([A-Za-z0-9.]+\\)", code_nc)))),
+    unlist(regmatches(code_nc, gregexpr("[A-Za-z][A-Za-z0-9.]*(?=::)", code_nc, perl = TRUE)))))
   unknown <- setdiff(used, known_packages)
   if (length(unknown))
     warning(a$source, " uses package(s) not in the list known to work: ", paste(unknown, collapse = ", "),
@@ -84,13 +87,22 @@ if (length(left))
        "or Dropbox if the repository is in such a folder, and run this script again.", call. = FALSE)
 dir.create(site_dir, showWarnings = FALSE)
 
-noindex <- '<meta name="robots" content="noindex, nofollow">'
-add_noindex <- function(file) {
+# Lines for the <head> of every page: noindex for search engines, and the tab icon. The names are
+# the text that shows that a page already has the line.
+favicon <- file.path(dirname(start_page), "favicon.svg")
+head_lines <- function(icon_href) {
+  out <- c('name="robots"' = '<meta name="robots" content="noindex, nofollow">')
+  if (file.exists(favicon))
+    out['rel="icon"'] <- sprintf('<link rel="icon" href="%s" type="image/svg+xml">', icon_href)
+  out
+}
+add_head <- function(file, lines) {
   html <- readLines(file, warn = FALSE, encoding = "UTF-8")
-  if (any(grepl('name="robots"', html, fixed = TRUE))) return(invisible())
+  lines <- lines[!vapply(names(lines), function(m) any(grepl(m, html, fixed = TRUE)), logical(1))]
+  if (!length(lines)) return(invisible())
   i <- grep("<head[^>]*>", html)[1]
-  if (is.na(i)) { warning("No <head> in ", file, "; noindex not added.", call. = FALSE); return(invisible()) }
-  html <- append(html, paste0("    ", noindex), after = i)
+  if (is.na(i)) { warning("No <head> in ", file, "; noindex and icon not added.", call. = FALSE); return(invisible()) }
+  html <- append(html, paste0("    ", unname(lines)), after = i)
   writeLines(html, file, useBytes = TRUE)
 }
 
@@ -120,7 +132,7 @@ for (a in apps) {
         invokeRestart("muffleWarning")
       }
     })
-  add_noindex(file.path(site_dir, a$subdir, "index.html"))
+  add_head(file.path(site_dir, a$subdir, "index.html"), head_lines("../favicon.svg"))
   unlink(tmp, recursive = TRUE)
 }
 
@@ -129,7 +141,13 @@ for (a in apps) {
 page <- readLines(start_page, warn = FALSE, encoding = "UTF-8")
 page <- gsub("{{BUILD_DATE}}", format(Sys.Date(), "%Y-%m-%d"), page, fixed = TRUE)
 writeLines(page, file.path(site_dir, "index.html"), useBytes = TRUE)
-add_noindex(file.path(site_dir, "index.html"))   # already in the start page; this only checks
+add_head(file.path(site_dir, "index.html"), head_lines("favicon.svg"))   # normally already there
+
+# Other files of the start page, such as favicon.svg, are copied as they are
+for (f in setdiff(list.files(dirname(start_page), recursive = TRUE), basename(start_page))) {
+  dir.create(dirname(file.path(site_dir, f)), recursive = TRUE, showWarnings = FALSE)
+  file.copy(file.path(dirname(start_page), f), file.path(site_dir, f), overwrite = TRUE)
+}
 
 file.create(file.path(site_dir, ".nojekyll"))
 
