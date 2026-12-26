@@ -426,17 +426,18 @@ texts$en <- list(
   tr_fun = "Transformation",
   fun_ch = c(ln = "ln(x): natural logarithm", log10 = "log10(x)", sqrt = "Square root", inv = "1/x",
              sq = "x squared"),
-  fun_note = c(ln = "For a long tail to the right (incomes, waiting times, amounts). Differences become ratios: a difference of 0.1 in ln is about 10%.",
+  fun_note = c(ln = "For a long tail to the right (incomes, waiting times, amounts). Differences become ratios: a difference of 0.1 in ln is about 10%; this holds for small differences only (0.5 is about 65%).",
                log10 = "The same shape as ln, other units: 1 step = a factor 10.",
                sqrt = "A milder transformation for a tail to the right, e.g. for counts.",
                inv = "A strong transformation. The order reverses: large values become small.",
                sq = "For a long tail to the left (e.g. scores close to the maximum)."),
-  tr_shift = "The variable has values of 0 or below, so %s is added first: %s.",
+  tr_shift = "The variable has values of 0 or below, so %s is added first: %s. Differences on the log scale are then about ratios of x plus that constant, not of x itself.",
   tr_add_head = "Add as a new variable",
   tr_add = "Add to the data",
   tr_err_new = "Choose an original variable (not one that was made by a transformation).",
   card_tr_plot = "Before and after",
   tr_geo = "Mean back-transformed to the original units (geometric mean): %s. Compare: mean %s, median %s. Results on the log scale are about the geometric mean, not about the ordinary mean.",
+  tr_geo_shift = "Mean back-transformed to the original units, with the constant subtracted again: %s. Because the constant was added first, this is not exactly the geometric mean of x. Compare: mean %s, median %s.",
   tr_notes = c("A transformation changes the question: an analysis of ln(x) is about ratios, not about differences in the original units. Explain this when you report.",
                "Outliers are pulled in by a log or square root. That is not a reason to transform: transform because of the shape of the whole distribution or because the spread grows with the level.",
                "The new variable appears in all tabs and in the cleaned data (tab Report)."),
@@ -865,17 +866,18 @@ texts$nl <- list(
   tr_fun = "Transformatie",
   fun_ch = c(ln = "ln(x): natuurlijke logaritme", log10 = "log10(x)", sqrt = "Wortel", inv = "1/x",
              sq = "x kwadraat"),
-  fun_note = c(ln = "Voor een lange staart naar rechts (inkomens, wachttijden, bedragen). Verschillen worden verhoudingen: een verschil van 0,1 in ln is ongeveer 10%.",
+  fun_note = c(ln = "Voor een lange staart naar rechts (inkomens, wachttijden, bedragen). Verschillen worden verhoudingen: een verschil van 0,1 in ln is ongeveer 10%; dat geldt alleen bij kleine verschillen (0,5 is ongeveer 65%).",
                log10 = "Dezelfde vorm als ln, andere eenheden: 1 stap = een factor 10.",
                sqrt = "Een mildere transformatie voor een staart naar rechts, bijvoorbeeld bij aantallen.",
                inv = "Een sterke transformatie. De volgorde draait om: grote waarden worden klein.",
                sq = "Voor een lange staart naar links (bijvoorbeeld scores dicht bij het maximum)."),
-  tr_shift = "De variabele heeft waarden van 0 of lager, daarom wordt eerst %s opgeteld: %s.",
+  tr_shift = "De variabele heeft waarden van 0 of lager, daarom wordt eerst %s opgeteld: %s. Verschillen op de log-schaal gaan dan over verhoudingen van x plus die constante, niet van x zelf.",
   tr_add_head = "Toevoegen als nieuwe variabele",
   tr_add = "Toevoegen aan de data",
   tr_err_new = "Kies een oorspronkelijke variabele (niet een die door een transformatie is gemaakt).",
   card_tr_plot = "Voor en na",
   tr_geo = "Gemiddelde teruggerekend naar de oorspronkelijke eenheden (meetkundig gemiddelde): %s. Vergelijk: gemiddelde %s, mediaan %s. Resultaten op de log-schaal gaan over het meetkundig gemiddelde, niet over het gewone gemiddelde.",
+  tr_geo_shift = "Gemiddelde teruggerekend naar de oorspronkelijke eenheden, met de constante er weer af: %s. Omdat eerst de constante is opgeteld, is dit niet precies het meetkundig gemiddelde van x. Vergelijk: gemiddelde %s, mediaan %s.",
   tr_notes = c("Een transformatie verandert de vraag: een analyse van ln(x) gaat over verhoudingen, niet over verschillen in de oorspronkelijke eenheden. Leg dat uit als je rapporteert.",
                "Uitschieters worden door een log of wortel naar binnen getrokken. Dat is geen reden om te transformeren: transformeer vanwege de vorm van de hele verdeling of omdat de spreiding meegroeit met het niveau.",
                "De nieuwe variabele verschijnt in alle tabbladen en in de opgeschoonde data (tabblad Verslag)."),
@@ -3517,7 +3519,7 @@ server <- function(input, output, session) {
     if (tr$fun %in% c("ln", "log10")) {
       yy <- tr$y[!is.na(tr$y)]
       gm <- if (tr$fun == "ln") exp(mean(yy)) - tr$shift else 10^mean(yy) - tr$shift
-      extra <- p(sprintf(l$tr_geo, f_n(gm), f_n(mean(tr$x, na.rm = TRUE)), f_n(stats::median(tr$x, na.rm = TRUE))))
+      extra <- p(sprintf(if (tr$shift > 0) l$tr_geo_shift else l$tr_geo, f_n(gm), f_n(mean(tr$x, na.rm = TRUE)), f_n(stats::median(tr$x, na.rm = TRUE))))
     }
     div(class = "table-notes", extra, lapply(l$tr_notes, p))
   })

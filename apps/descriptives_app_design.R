@@ -5,8 +5,8 @@
 #
 # Tabs
 #   Start:         the steps (each opens its tab), three principles and a short glossary.
-#   Data:          upload a CSV file, type numbers, or use one of six built-in examples
-#                  (simulated; each can be downloaded as CSV). Set the measurement level of each
+#   Data:          upload a CSV file, type numbers, or use one of seven built-in examples
+#                  (six simulated, plus Anscombe's quartet; each can be downloaded as CSV). Set the measurement level of each
 #                  variable, the order of the categories, labels of codes, or treat
 #                  text categories as codes 1 to k. Values like -99 far from the rest are flagged
 #                  as possible codes for missing values; such codes can be entered in the sidebar.
@@ -65,7 +65,7 @@ max_categories <- 30    # most categories in a bar chart, Pareto chart or heatma
 max_pie        <- 8     # most slices in a pie chart
 max_preview    <- 15    # rows in the data preview
 
-example_ids <- c("course", "body", "webshop", "complaints", "errors", "revenue")
+example_ids <- c("course", "body", "webshop", "complaints", "errors", "revenue", "anscombe")
 
 # Values that are often used as a code for missing values; flagged when they lie far from the rest
 suspect_codes <- c(-99999, -9999, -999, -99, -9, 99, 999, 9999, 99999)
@@ -159,16 +159,20 @@ texts <- list(
     example = "Example",
     ex_title = c(course = "Course evaluation (Likert items)", body = "Height and weight",
                  webshop = "Webshop orders", complaints = "Customer complaints",
-                 errors = "Measurements with errors", revenue = "Monthly revenue of two stores"),
+                 errors = "Measurements with errors", revenue = "Monthly revenue of two stores",
+                 anscombe = "Anscombe's quartet"),
     ex_info = c(course = "120 students rate a course on five statements, coded 1 to 5 with labels. Lesson: ordinal data, the Likert chart, and the question whether you may average codes.",
                 body = "200 adults. Lesson: roughly normal data; mean and median lie close together; scatter plot of height and weight.",
                 webshop = "300 orders. Lesson: right-skewed data; the mean is larger than the median; a few genuinely large orders.",
                 complaints = "250 complaints. Lesson: nominal data; bar chart or pie chart, Pareto chart, and a heatmap of category and channel.",
                 errors = "60 participants. The data contain a few errors that you can find with tables and graphs. Lesson: look before you compute.",
-                revenue = "48 months for two stores. Lesson: a line chart over time shows trend and season."),
+                revenue = "48 months for two stores. Lesson: a line chart over time shows trend and season.",
+                anscombe = "Four small data sets (I to IV) of 11 points each, made by the statistician Francis Anscombe (1973). The four sets have nearly the same mean and SD of x and of y, the same r and the same regression line, but very different scatter plots. Lesson: look before you compute. In the scatter plot, choose Colour by group: Set."),
     ex_slug = c(course = "course_evaluation", body = "height_weight", webshop = "webshop_orders",
-                complaints = "complaints", errors = "measurements_with_errors", revenue = "monthly_revenue"),
+                complaints = "complaints", errors = "measurements_with_errors", revenue = "monthly_revenue",
+                anscombe = "anscombe_quartet"),
     note_example = "Simulated data: no real persons.",
+    note_example_anscombe = "Constructed data (Anscombe, 1973, The American Statistician): no real persons.",
     download_example = "Download this example (CSV)",
     note_download_ex = "Open the file in your statistics software to compare.",
     note_codes_ex = "Codes are saved without their labels.",
@@ -252,6 +256,8 @@ texts <- list(
     foot_nogroup = "%s: %d value(s) without a value on '%s' are left out.",
     foot_quart = "Quartiles and IQR: method '%s'.",
     foot_kurt = "Kurtosis is shown as excess kurtosis: a normal distribution has 0.",
+    foot_cv = "Coefficient of variation: only meaningful for values above 0 on a ratio scale (with a true zero, e.g. weight or price). The app cannot check the scale: 'Scale' can be interval or ratio.",
+    warn_cv = "Caution (%s): the variable has values of 0 or below. The coefficient of variation is not meaningful here.",
     foot_ci = "95% CI: if many samples were drawn and this interval were computed for each, about 95% of the intervals would contain the population mean. It is not a range that contains 95% of the values.",
     card_freq = "Frequency tables",
     fr = c(code = "Code", cat = "Category", count = "Frequency", pct = "Percent", valid = "Valid percent",
@@ -417,7 +423,8 @@ texts <- list(
                   "Compare the groups by the length of the segments. The number of cases per group is next to its name."),
       line = c("The line connects the values in the order of time. With a group: one line per group.",
                "Without a time variable the row number is used: the order in the file. That helps to spot jumps, drift or input errors.",
-               "If several values belong to the same moment, the line runs through all of them; a mean per moment is then clearer.")
+               "If several values belong to the same moment, the line runs through all of them; a mean per moment is then clearer.",
+               "Dates written with the day first are read as day-month-year: 03/04/2024 is 3 April 2024. Check this if your file writes the month first.")
     ),
     # explanations: How is this computed?
     ex_more = "... and %d more",
@@ -544,7 +551,8 @@ texts <- list(
                    "Website", "Returns", "Other"),
       comp_channel = c("Email", "Phone", "Chat", "Social media"),
       err_names = c("Participant", "Group", "Age (years)", "Weight (kg)", "Reaction time (ms)"),
-      rev_names = c("Month", "Store", "Revenue (EUR x 1000)")
+      rev_names = c("Month", "Store", "Revenue (EUR x 1000)"),
+      ans_names = c("Set", "x", "y")
     )
   ),
   nl = list(
@@ -599,16 +607,20 @@ texts <- list(
     example = "Voorbeeld",
     ex_title = c(course = "Cursusevaluatie (Likert-items)", body = "Lengte en gewicht",
                  webshop = "Bestellingen van een webshop", complaints = "Klachten van klanten",
-                 errors = "Metingen met fouten", revenue = "Maandomzet van twee winkels"),
+                 errors = "Metingen met fouten", revenue = "Maandomzet van twee winkels",
+                 anscombe = "Kwartet van Anscombe"),
     ex_info = c(course = "120 studenten beoordelen een cursus op vijf stellingen, gecodeerd 1 tot en met 5 met labels. Les: ordinale data, het Likertdiagram, en de vraag of je codes mag middelen.",
                 body = "200 volwassenen. Les: ongeveer normaal verdeelde data; gemiddelde en mediaan liggen dicht bij elkaar; spreidingsdiagram van lengte en gewicht.",
                 webshop = "300 bestellingen. Les: rechtsscheve data; het gemiddelde is groter dan de mediaan; een paar echt grote bestellingen.",
                 complaints = "250 klachten. Les: nominale data; staafdiagram of cirkeldiagram, Paretodiagram, en een tegeldiagram van categorie en kanaal.",
                 errors = "60 deelnemers. De data bevatten een paar fouten die je met tabellen en grafieken kunt vinden. Les: eerst kijken, dan rekenen.",
-                revenue = "48 maanden voor twee winkels. Les: een lijngrafiek in de tijd laat trend en seizoen zien."),
+                revenue = "48 maanden voor twee winkels. Les: een lijngrafiek in de tijd laat trend en seizoen zien.",
+                anscombe = "Vier kleine datasets (I tot en met IV) van elk 11 punten, gemaakt door de statisticus Francis Anscombe (1973). De vier sets hebben bijna hetzelfde gemiddelde en dezelfde SD van x en van y, dezelfde r en dezelfde regressielijn, maar heel verschillende spreidingsdiagrammen. Les: eerst kijken, dan rekenen. Kies bij het spreidingsdiagram Kleur naar groep: Set."),
     ex_slug = c(course = "cursusevaluatie", body = "lengte_gewicht", webshop = "webshop_bestellingen",
-                complaints = "klachten", errors = "metingen_met_fouten", revenue = "maandomzet"),
+                complaints = "klachten", errors = "metingen_met_fouten", revenue = "maandomzet",
+                anscombe = "kwartet_van_anscombe"),
     note_example = "Gesimuleerde data: geen echte personen.",
+    note_example_anscombe = "Geconstrueerde data (Anscombe, 1973, The American Statistician): geen echte personen.",
     download_example = "Download dit voorbeeld (CSV)",
     note_download_ex = "Open het bestand in je statistiekprogramma om te vergelijken.",
     note_codes_ex = "Codes worden zonder labels opgeslagen.",
@@ -689,6 +701,8 @@ texts <- list(
     foot_nogroup = "%s: %d waarde(n) zonder waarde op '%s' zijn weggelaten.",
     foot_quart = "Kwartielen en IKA: methode '%s'.",
     foot_kurt = "Kurtosis is weergegeven als excess kurtosis: een normale verdeling heeft 0.",
+    foot_cv = "Variatiecoëfficiënt: alleen zinvol bij waarden boven 0 op een ratioschaal (met een echt nulpunt, bv. gewicht of prijs). De app kan de schaal niet controleren: 'Scale' kan interval of ratio zijn.",
+    warn_cv = "Let op (%s): de variabele heeft waarden van 0 of lager. De variatiecoëfficiënt is hier niet zinvol.",
     foot_ci = "95%-BI: als er heel veel steekproeven getrokken werden en voor elke steekproef dit interval berekend werd, dan zou ongeveer 95% van de intervallen het populatiegemiddelde bevatten. Het is geen gebied waarin 95% van de waarden ligt.",
     card_freq = "Frequentietabellen",
     fr = c(code = "Code", cat = "Categorie", count = "Frequentie", pct = "Percentage", valid = "Geldig percentage",
@@ -853,7 +867,8 @@ texts <- list(
                   "Vergelijk de groepen aan de hand van de lengte van de segmenten. Het aantal waarnemingen per groep staat bij de naam."),
       line = c("De lijn verbindt de waarden in de volgorde van de tijd. Met een groep: één lijn per groep.",
                "Zonder tijdvariabele wordt het rijnummer gebruikt: de volgorde in het bestand. Zo zie je sprongen, verloop of invoerfouten.",
-               "Horen er meerdere waarden bij hetzelfde moment, dan loopt de lijn door al die waarden; een gemiddelde per moment is dan duidelijker.")
+               "Horen er meerdere waarden bij hetzelfde moment, dan loopt de lijn door al die waarden; een gemiddelde per moment is dan duidelijker.",
+               "Datums met de dag voorop worden gelezen als dag-maand-jaar: 03/04/2024 is 3 april 2024. Controleer dit als je bestand de maand voorop zet.")
     ),
     ex_more = "... en nog %d",
     ex_pos = "positie",
@@ -978,7 +993,8 @@ texts <- list(
                    "Website", "Retour", "Overig"),
       comp_channel = c("E-mail", "Telefoon", "Chat", "Sociale media"),
       err_names = c("Deelnemer", "Groep", "Leeftijd (jaren)", "Gewicht (kg)", "Reactietijd (ms)"),
-      rev_names = c("Maand", "Winkel", "Omzet (EUR x 1000)")
+      rev_names = c("Maand", "Winkel", "Omzet (EUR x 1000)"),
+      ans_names = c("Set", "x", "y")
     )
   )
 )
@@ -1193,7 +1209,7 @@ make_example <- function(id, L) {
   E <- L$exd
   old_seed <- if (exists(".Random.seed", envir = .GlobalEnv)) get(".Random.seed", envir = .GlobalEnv) else NULL
   on.exit(if (!is.null(old_seed)) assign(".Random.seed", old_seed, envir = .GlobalEnv))
-  set.seed(c(course = 2026, body = 2027, webshop = 2028, complaints = 2029, errors = 2030, revenue = 2031)[[id]])
+  set.seed(c(course = 2026, body = 2027, webshop = 2028, complaints = 2029, errors = 2030, revenue = 2031, anscombe = 2032)[[id]])
   switch(id,
     course = {
       n <- 120
@@ -1273,6 +1289,21 @@ make_example <- function(id, L) {
       d <- data.frame(rep(months, 2), rep(c("Amsterdam", "Utrecht"), each = 48), round(c(ams, utr), 1))
       names(d) <- E$rev_names
       list(data = d, levels = setNames(c("nominal", "nominal", "scale"), E$rev_names))
+    },
+    anscombe = {
+      # Anscombe, F. J. (1973). Graphs in statistical analysis. The American Statistician, 27(1), 17-21.
+      # Fixed values (the same as datasets::anscombe in R), in long form: one row per point.
+      x123 <- c(10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5)
+      x4 <- c(8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8)
+      y <- c(8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68,
+             9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74,
+             7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73,
+             6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89)
+      sets <- c("I", "II", "III", "IV")
+      d <- data.frame(rep(sets, each = 11), c(x123, x123, x123, x4), y)
+      names(d) <- E$ans_names
+      list(data = d, levels = setNames(c("nominal", "scale", "scale"), E$ans_names),
+           orders = setNames(list(sets), E$ans_names[1]))
     })
 }
 
@@ -1506,6 +1537,11 @@ build_desc_table <- function(dd, vars, split, keys, method, pcts, d, L, transpos
     for (k in unique(key)) notes <- c(notes, sprintf(L$foot_codes, paste(labv[key == k], collapse = ", "), k))
   }
   if ("kurt" %in% keys) notes <- c(notes, L$foot_kurt)
+  if ("cv" %in% keys) {
+    notes <- c(notes, L$foot_cv)
+    nonpos <- vars[vapply(vars, function(v) any(dd$data[[v]] <= 0, na.rm = TRUE), logical(1))]
+    if (length(nonpos)) warns <- c(warns, sprintf(L$warn_cv, paste(nonpos, collapse = ", ")))
+  }
   if ("ci" %in% keys) notes <- c(notes, L$foot_ci)
   ordv <- vars[dd$levels[vars] == "ordinal"]
   if (length(ordv) && any(c("mean", "sd", "variance", "cv", "se_mean", "ci") %in% keys))
@@ -3049,7 +3085,8 @@ server <- function(input, output, session) {
   output$example_info <- renderUI({
     l <- L(); id <- example_id()
     tagList(
-      div(class = "example-info", p(l$ex_info[[id]]), p(tags$em(l$note_example))),
+      div(class = "example-info", p(l$ex_info[[id]]),
+          p(tags$em(if (id == "anscombe") l$note_example_anscombe else l$note_example))),
       downloadButton("download_example", l$download_example, class = "btn-outline-primary btn-sm"),
       div(class = "param-note", style = "margin-top: 0.3rem;",
           paste(c(if (length(isolate(raw())$labels)) l$note_codes_ex, l$note_download_ex), collapse = " "))
