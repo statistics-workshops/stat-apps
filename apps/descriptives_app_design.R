@@ -8,7 +8,8 @@
 #   Data:          upload a CSV file, type numbers, or use one of seven built-in examples
 #                  (six simulated, plus Anscombe's quartet; each can be downloaded as CSV). Set the measurement level of each
 #                  variable, the order of the categories, labels of codes, or treat
-#                  text categories as codes 1 to k. Values like -99 far from the rest are flagged
+#                  text categories as codes 1 to k, or make a dummy (0/1) for one category against
+#                  the rest (usable as x in the scatter plot). Values like -99 far from the rest are flagged
 #                  as possible codes for missing values; such codes can be entered in the sidebar.
 #   Visualisation: histogram and density, dot plot, Q-Q plot, boxplot / violin / points,
 #                  raincloud plot, interval plot, scatter plot with distributions in the
@@ -119,7 +120,7 @@ texts <- list(
                     "Estimation (standard error and confidence interval) is behind the switch 'Show estimation' in the sidebar. It is off at the start."),
     start_click = "Click a step to open its tab.",
     start_steps = list(
-      list(tab = "data", q = "What is in the file?", tech = "Measurement level, order and labels of the categories, codes for missing values."),
+      list(tab = "data", q = "What is in the file?", tech = "Measurement level, order and labels of the categories, dummies (0/1), codes for missing values."),
       list(tab = "vis", q = "What do the distributions look like?", tech = "One variable at a time and two variables together: numeric, over time, categorical, items with the same answer scale. Compared with a normal distribution."),
       list(tab = "desc", q = "Which numbers summarise them?", tech = "Centre, spread, position and shape, chosen after what you saw; frequency tables; how each number is computed.")),
     start_principles_head = "Three principles",
@@ -149,7 +150,8 @@ texts <- list(
       c("Regression line", "The straight line y = b₀ + b₁·x with the smallest sum of squared vertical distances to the points."),
       c("Cross table", "Counts for each combination of the categories of two variables."),
       c("Cram\u00e9r's V", "Strength of the association in a cross table, from 0 (none) to 1 (complete)."),
-      c("Likert item", "A statement with ordered answers, e.g. 1 = totally disagree to 5 = totally agree.")),
+      c("Likert item", "A statement with ordered answers, e.g. 1 = totally disagree to 5 = totally agree."),
+      c("Dummy", "A variable with the values 0 and 1: 1 for one category, 0 for all other categories (the reference). With a dummy as x, the regression line compares the means of two groups.")),
     # sidebar
     h_data = "Data",
     source = "Source of the data",
@@ -226,6 +228,17 @@ texts <- list(
     labels_reset = "Remove labels",
     note_labels = "The order follows the codes. A code without a label is shown as a number. The labels are used in tables and graphs.",
     err_label_line = "Line not understood: '%s'. Use code = label, e.g. 1 = Strongly disagree.",
+    dummy_head = "Dummy (0/1)",
+    dummy_cat = "Category with code 1",
+    dummy_make = "Make dummy",
+    dummy_note = "A new variable that is 1 for this category and 0 for all other categories (the reference); a missing value stays missing. Use it, for example, as x in a scatter plot: the regression line then compares the means of two groups.",
+    dummy_exists = "Dummies of this variable: %s",
+    dummy_remove = "Remove the dummies of this variable",
+    dummy_dup = "This dummy already exists.",
+    dummy_name = "%s: %s (0/1)",
+    dummy_rest = "Other categories",
+    lev_dummy = "Dummy (0/1)",
+    card_dummies = "Dummies made in the app",
     warn_suspect = "Check '%s': the value %s occurs %d times and lies far from the other values. Is it a code for missing values? Then enter it under 'Code for missing values' in the sidebar.",
     card_preview = "Data: first %d of %d rows",
     # descriptive tab
@@ -256,6 +269,7 @@ texts <- list(
     foot_nogroup = "%s: %d value(s) without a value on '%s' are left out.",
     foot_quart = "Quartiles and IQR: method '%s'.",
     foot_kurt = "Kurtosis is shown as excess kurtosis: a normal distribution has 0.",
+    foot_dummy = "Dummy (%s): the mean is the proportion of cases with code 1.",
     foot_cv = "Coefficient of variation: only meaningful for values above 0 on a ratio scale (with a true zero, e.g. weight or price). The app cannot check the scale: 'Scale' can be interval or ratio.",
     warn_cv = "Caution (%s): the variable has values of 0 or below. The coefficient of variation is not meaningful here.",
     foot_ci = "95% CI: if many samples were drawn and this interval were computed for each, about 95% of the intervals would contain the population mean. It is not a range that contains 95% of the values.",
@@ -336,6 +350,10 @@ texts <- list(
     sc_note_ci = "95% CI: if many samples were drawn, about 95% of such intervals would contain the value in the population. CI of r via Fisher's z-transformation; CI of b₀ and b₁ via the t-distribution with n − 2 degrees of freedom.",
     sc_note_ci_rho = "The CI of ρ is an approximation (Fisher's z with standard error √(1.06 / (n − 3))).",
     sc_note_band = "The band is the 95% CI of the line: of the mean of y at each value of x. It does not show where the points lie; most points fall outside the band.",
+    sc_note_dummy = "x is a dummy (0/1). Mean of %s: %s with code 0 (%s) and %s with code 1 (%s); difference %s. With a dummy as x, b\u2080 is the mean of the group with code 0 and b\u2081 is the difference between the two means: the regression line compares two groups.",
+    sc_note_dummy_split = "x is a dummy (0/1): per group, b\u2080 is the mean of y with code 0 and b\u2081 is the difference between the means with code 1 and code 0.",
+    sc_note_dummy_jitter = "The points are spread out sideways (or up and down for a dummy on the y-axis) so that they do not overlap; the line is computed on the values 0 and 1.",
+    sc_note_dummy_y = "y is a dummy (0/1): the mean of y is the proportion with code 1, and the line predicts that proportion. A straight line can predict values below 0 or above 1.",
     sc_note_ordinal = "Caution, ordinal variable (%s): r and the regression line treat the codes as numbers with equal distances. Spearman's ρ does not need that assumption.",
     sc_explain = "How are r and the regression line computed?",
     rank_x = "rank x",
@@ -568,7 +586,7 @@ texts <- list(
                     "Schatten (standaardfout en betrouwbaarheidsinterval) zit achter de schakelaar 'Toon schatting' in de zijbalk. Die staat aan het begin uit."),
     start_click = "Klik op een stap om het tabblad te openen.",
     start_steps = list(
-      list(tab = "data", q = "Wat staat er in het bestand?", tech = "Meetniveau, volgorde en labels van de categorieën, codes voor ontbrekende waarden."),
+      list(tab = "data", q = "Wat staat er in het bestand?", tech = "Meetniveau, volgorde en labels van de categorieën, dummy's (0/1), codes voor ontbrekende waarden."),
       list(tab = "vis", q = "Hoe zien de verdelingen eruit?", tech = "Eén variabele tegelijk en twee variabelen samen: numeriek, in de tijd, categorisch, items met dezelfde antwoordschaal. Vergeleken met een normale verdeling."),
       list(tab = "desc", q = "Welke getallen vatten ze samen?", tech = "Centrum, spreiding, positie en vorm, gekozen op basis van wat je zag; frequentietabellen; hoe elk getal wordt berekend.")),
     start_principles_head = "Drie principes",
@@ -598,7 +616,8 @@ texts <- list(
       c("Regressielijn", "De rechte lijn y = b₀ + b₁·x met de kleinste som van gekwadrateerde verticale afstanden tot de punten."),
       c("Kruistabel", "Aantallen voor elke combinatie van de categorieën van twee variabelen."),
       c("Cram\u00e9rs V", "Sterkte van de samenhang in een kruistabel, van 0 (geen) tot 1 (volledig)."),
-      c("Likert-item", "Een stelling met geordende antwoorden, bijvoorbeeld 1 = helemaal oneens tot 5 = helemaal eens.")),
+      c("Likert-item", "Een stelling met geordende antwoorden, bijvoorbeeld 1 = helemaal oneens tot 5 = helemaal eens."),
+      c("Dummy", "Een variabele met de waarden 0 en 1: 1 voor één categorie, 0 voor alle andere categorieën (de referentie). Met een dummy als x vergelijkt de regressielijn de gemiddelden van twee groepen.")),
     h_data = "Data",
     source = "Bron van de data",
     src_upload = "Upload een CSV-bestand",
@@ -672,6 +691,17 @@ texts <- list(
     labels_reset = "Labels verwijderen",
     note_labels = "De volgorde volgt de codes. Een code zonder label wordt als getal getoond. De labels worden in tabellen en grafieken gebruikt.",
     err_label_line = "Regel niet begrepen: '%s'. Gebruik code = label, bv. 1 = Helemaal oneens.",
+    dummy_head = "Dummy (0/1)",
+    dummy_cat = "Categorie met code 1",
+    dummy_make = "Maak dummy",
+    dummy_note = "Een nieuwe variabele die 1 is voor deze categorie en 0 voor alle andere categorieën (de referentie); een ontbrekende waarde blijft ontbrekend. Gebruik haar bijvoorbeeld als x in een spreidingsdiagram: de regressielijn vergelijkt dan de gemiddelden van twee groepen.",
+    dummy_exists = "Dummy's van deze variabele: %s",
+    dummy_remove = "Verwijder de dummy's van deze variabele",
+    dummy_dup = "Deze dummy bestaat al.",
+    dummy_name = "%s: %s (0/1)",
+    dummy_rest = "Overige categorieën",
+    lev_dummy = "Dummy (0/1)",
+    card_dummies = "Dummy's die in de app zijn gemaakt",
     warn_suspect = "Controleer '%s': de waarde %s komt %d keer voor en ligt ver van de andere waarden. Is het een code voor ontbrekende waarden? Vul die dan in bij 'Code voor ontbrekende waarden' in de zijbalk.",
     card_preview = "Data: eerste %d van %d rijen",
     card_options = "Opties",
@@ -701,6 +731,7 @@ texts <- list(
     foot_nogroup = "%s: %d waarde(n) zonder waarde op '%s' zijn weggelaten.",
     foot_quart = "Kwartielen en IKA: methode '%s'.",
     foot_kurt = "Kurtosis is weergegeven als excess kurtosis: een normale verdeling heeft 0.",
+    foot_dummy = "Dummy (%s): het gemiddelde is het aandeel waarnemingen met code 1.",
     foot_cv = "Variatiecoëfficiënt: alleen zinvol bij waarden boven 0 op een ratioschaal (met een echt nulpunt, bv. gewicht of prijs). De app kan de schaal niet controleren: 'Scale' kan interval of ratio zijn.",
     warn_cv = "Let op (%s): de variabele heeft waarden van 0 of lager. De variatiecoëfficiënt is hier niet zinvol.",
     foot_ci = "95%-BI: als er heel veel steekproeven getrokken werden en voor elke steekproef dit interval berekend werd, dan zou ongeveer 95% van de intervallen het populatiegemiddelde bevatten. Het is geen gebied waarin 95% van de waarden ligt.",
@@ -780,6 +811,10 @@ texts <- list(
     sc_note_ci = "95%-BI: als er heel veel steekproeven getrokken werden, zou ongeveer 95% van zulke intervallen de waarde in de populatie bevatten. BI van r via Fishers z-transformatie; BI van b₀ en b₁ via de t-verdeling met n − 2 vrijheidsgraden.",
     sc_note_ci_rho = "Het BI van ρ is een benadering (Fishers z met standaardfout √(1,06 / (n − 3))).",
     sc_note_band = "De band is het 95%-BI van de lijn: van het gemiddelde van y bij elke waarde van x. De band laat niet zien waar de punten liggen; de meeste punten vallen erbuiten.",
+    sc_note_dummy = "x is een dummy (0/1). Gemiddelde van %s: %s bij code 0 (%s) en %s bij code 1 (%s); verschil %s. Met een dummy als x is b\u2080 het gemiddelde van de groep met code 0 en b\u2081 het verschil tussen de twee gemiddelden: de regressielijn vergelijkt twee groepen.",
+    sc_note_dummy_split = "x is een dummy (0/1): per groep is b\u2080 het gemiddelde van y bij code 0 en b\u2081 het verschil tussen de gemiddelden bij code 1 en code 0.",
+    sc_note_dummy_jitter = "De punten zijn zijwaarts (of bij een dummy op de y-as op en neer) een stukje uit elkaar gezet, zodat ze niet overlappen; de lijn wordt berekend op de waarden 0 en 1.",
+    sc_note_dummy_y = "y is een dummy (0/1): het gemiddelde van y is het aandeel met code 1, en de lijn voorspelt dat aandeel. Een rechte lijn kan waarden onder 0 of boven 1 voorspellen.",
     sc_note_ordinal = "Let op, ordinale variabele (%s): r en de regressielijn behandelen de codes als getallen met gelijke afstanden. Spearmans ρ heeft die aanname niet nodig.",
     sc_explain = "Hoe worden r en de regressielijn berekend?",
     rank_x = "rang x",
@@ -1536,6 +1571,8 @@ build_desc_table <- function(dd, vars, split, keys, method, pcts, d, L, transpos
     key <- vapply(labv, function(v) codes_text(dd$labels[[v]], L$dec), character(1))
     for (k in unique(key)) notes <- c(notes, sprintf(L$foot_codes, paste(labv[key == k], collapse = ", "), k))
   }
+  dumv <- vars[dd$levels[vars] %in% "dummy"]
+  if (length(dumv) && "mean" %in% keys) notes <- c(notes, sprintf(L$foot_dummy, paste(dumv, collapse = ", ")))
   if ("kurt" %in% keys) notes <- c(notes, L$foot_kurt)
   if ("cv" %in% keys) {
     notes <- c(notes, L$foot_cv)
@@ -2107,12 +2144,21 @@ plot_scatter <- function(dd, xv, yv, split, line, marg, L, ed, band = FALSE, d =
   facets <- k > 3
   colour_groups <- !is.null(split) && !facets
   cols <- if (colour_groups) group_cols(lev) else setNames(rep(col_main, k), lev)
-  xr <- range(sd$x); yr <- range(sd$y)
+  # a dummy (0/1) on an axis: the points are spread out a little, so that they do not overlap;
+  # lines and statistics use the values 0 and 1 themselves
+  xd <- isTRUE(dd$levels[xv] == "dummy"); yd <- isTRUE(dd$levels[yv] == "dummy")
+  sd$xp <- if (xd) sd$x + soft_jitter(sd$row) * 0.09 else sd$x
+  sd$yp <- if (yd) sd$y + soft_jitter(sd$row * 7 + 3) * 0.09 else sd$y
+  xr <- if (xd) c(-0.25, 1.25) else range(sd$x); yr <- if (yd) c(-0.25, 1.25) else range(sd$y)
   pad <- function(r) { p <- 0.04 * diff(r); if (p == 0) p <- 1; r + c(-p, p) }
   xl <- merge_lim(ed$xlim, xr, pad(xr)); yl <- merge_lim(ed$ylim, yr, pad(yr))
+  dummy_scale <- function(v, scale_fun) {
+    lab <- dd$labels[[v]]
+    scale_fun(breaks = c(0, 1), labels = paste0(c("0", "1"), " = ", c(lab[["0"]] %||% "0", lab[["1"]] %||% "1")))
+  }
   n <- nrow(sd)
   main <- ggplot(sd, aes(x, y)) +
-    geom_point(aes(fill = group), shape = 21, colour = "white", stroke = 0.4,
+    geom_point(aes(x = xp, y = yp, fill = group), shape = 21, colour = "white", stroke = 0.4,
                size = if (n > 1000) 1.6 else 2.6, alpha = if (n >= 200) 0.65 else 0.9)
   if (line == "lm") {
     # with groups the band gets the colour of the group, otherwise the colour of the line
@@ -2132,7 +2178,8 @@ plot_scatter <- function(dd, xv, yv, split, line, marg, L, ed, band = FALSE, d =
   main <- main +
     man_fill(cols, guide = if (colour_groups) "legend" else "none") +
     man_colour(line_col, guide = "none") +
-    scale_x_continuous(labels = axis_labels(L$dec)) + scale_y_continuous(labels = axis_labels(L$dec)) +
+    (if (xd) dummy_scale(xv, scale_x_continuous) else scale_x_continuous(labels = axis_labels(L$dec))) +
+    (if (yd) dummy_scale(yv, scale_y_continuous) else scale_y_continuous(labels = axis_labels(L$dec))) +
     labs(x = if (nzchar(ed$xt)) ed$xt else xv, y = if (nzchar(ed$yt)) ed$yt else yv) +
     coord_cartesian(xlim = xl, ylim = yl, expand = FALSE) + base_theme +
     theme(legend.position = if (colour_groups) "bottom" else "none", legend.justification = "center") +
@@ -2725,7 +2772,7 @@ ui <- page_navbar(
     value = "data",
     layout_columns(
       col_widths = c(8, 4),
-      card(card_header(tx("card_vars")), uiOutput("var_table")),
+      card(card_header(tx("card_vars")), uiOutput("var_table"), uiOutput("dummy_table")),
       card(card_header(tx("card_order")), uiOutput("order_ui"))
     ),
     card(card_header(html_out("t_card_preview", L0$tab_data)), uiOutput("preview"))
@@ -2941,6 +2988,21 @@ server <- function(input, output, session) {
       v
     }
     allmap <- c(nmap, unlist(unname(vmaps)))
+    # dummies: the source variable and the category with code 1 (before the labels are translated)
+    labs_now <- isolate(labels_rv())
+    dummies(lapply(isolate(dummies()), function(s) {
+      nk <- if (s$src %in% names(nmap)) nmap[[s$src]] else s$src
+      ct <- s$cat
+      if (!is.null(vmaps[[nk]]) && ct %in% names(vmaps[[nk]])) {
+        ct <- vmaps[[nk]][[ct]]
+      } else if (!is.null(old$labels[[s$src]]) && identical(labs_now[[s$src]], old$labels[[s$src]]) &&
+                 !is.null(new$labels[[nk]])) {
+        m <- match(ct, old$labels[[s$src]])
+        if (!is.na(m) && names(old$labels[[s$src]])[m] %in% names(new$labels[[nk]]))
+          ct <- new$labels[[nk]][[names(old$labels[[s$src]])[m]]]
+      }
+      list(src = nk, cat = ct)
+    }))
     for (id in mem_ids) {
       v <- isolate(mem[[id]])
       if (!is.null(v)) mem[[id]] <- tr(v, allmap)
@@ -2994,13 +3056,15 @@ server <- function(input, output, session) {
   orders <- reactiveVal(list())      # order of text categories, per variable
   labels_rv <- reactiveVal(list())   # labels of numeric codes, per variable (names = codes)
   to_codes <- reactiveVal(character(0))   # text variables treated as codes 1 to k
+  dummies <- reactiveVal(list())          # dummies: list(src = variable, cat = category with code 1)
   observeEvent(ver(), {
     r <- isolate(raw())
     ok <- isTRUE(r$ok)
     orders(if (ok && !is.null(r$orders)) r$orders else list())
     labels_rv(if (ok && !is.null(r$labels)) r$labels else list())
     to_codes(character(0))
-  })
+    dummies(list())
+  }, priority = 95)
 
   # The data for the analyses: categories as factors (with labels), text treated as codes made numeric
   dat <- reactive({
@@ -3039,10 +3103,44 @@ server <- function(input, output, session) {
       codes[[nm]] <- cd
       if (length(lab)) vlab[[nm]] <- lab
     }
-    list(data = d, levels = lv, cats = cats, codes = codes, labels = vlab, converted = converted)
+    # dummies (0/1): 1 for one category, 0 for all other categories; missing stays missing
+    dn <- character(0)
+    for (s in dummies()) {
+      f <- cats[[s$src]]
+      if (is.null(f) || !s$cat %in% levels(f)) next
+      nm1 <- sprintf(L()$dummy_name, s$src, s$cat)
+      if (nm1 %in% names(d)) next
+      x <- ifelse(is.na(f), NA_integer_, as.integer(as.character(f) == s$cat))
+      lab0 <- if (nlevels(f) == 2) setdiff(levels(f), s$cat) else L()$dummy_rest
+      d[[nm1]] <- x
+      lv[[nm1]] <- "dummy"
+      cats[[nm1]] <- factor(x, levels = c(0, 1), labels = make.unique(c(lab0, s$cat)))
+      codes[[nm1]] <- c(0, 1)
+      vlab[[nm1]] <- c("0" = lab0, "1" = s$cat)
+      dn <- c(dn, nm1)
+    }
+    list(data = d, levels = lv, cats = cats, codes = codes, labels = vlab, converted = converted,
+         dummies = dn)
   })
 
-  num_vars <- function(dd) names(dd$data)[dd$levels %in% c("scale", "ordinal") &
+  last_dummies <- reactiveVal(character(0))
+  observe({
+    dn <- tryCatch(dat()$dummies, error = function(e) NULL)
+    if (is.null(dn)) return()
+    old <- isolate(last_dummies())
+    last_dummies(dn)
+    if (length(old) == length(dn) && length(dn) > 0 && !identical(old, dn)) {
+      map <- setNames(dn, old)
+      for (id in mem_ids) {
+        v <- isolate(mem[[id]])
+        if (is.character(v) && any(v %in% names(map))) {
+          hit <- v %in% names(map); v[hit] <- unname(map[v[hit]]); mem[[id]] <- v
+        }
+      }
+    }
+  }, priority = 90)
+
+  num_vars <- function(dd) names(dd$data)[dd$levels %in% c("scale", "ordinal", "dummy") &
                                             vapply(dd$data, is.numeric, logical(1))]
   cat_vars <- function(dd) names(dd$cats)
   group_vars <- function(dd) {
@@ -3136,11 +3234,32 @@ server <- function(input, output, session) {
     )
   })
 
+  output$dummy_table <- renderUI({
+    l <- L(); dd <- tryCatch(dat(), error = function(e) NULL)
+    if (is.null(dd) || length(dd$dummies) == 0) return(NULL)
+    rows <- lapply(dd$dummies, function(nm) {
+      x <- dd$data[[nm]]
+      tags$tr(tags$td(tags$b(nm)), tags$td(l$lev_dummy),
+              tags$td(class = "text-end", length(unique(x[!is.na(x)]))),
+              tags$td(class = "text-end", sum(is.na(x))),
+              tags$td(class = "first-vals", paste(utils::head(x[!is.na(x)], 4), collapse = "; ")))
+    })
+    tagList(
+      div(class = "freq-head", l$card_dummies),
+      div(class = "table-wrap",
+          tags$table(class = "table table-sm var-table",
+                     tags$thead(tags$tr(tags$th(l$col_var), tags$th(l$col_level),
+                                        tags$th(class = "text-end", l$col_distinct),
+                                        tags$th(class = "text-end", l$col_missing), tags$th(l$col_first))),
+                     tags$tbody(rows)))
+    )
+  })
+
   # ---- Categories: order, codes and labels ----
 
   order_msg <- reactiveVal("")
   output$order_ui <- renderUI({
-    l <- L(); dd <- dat(); cv <- cat_vars(dd)
+    l <- L(); dd <- dat(); cv <- setdiff(cat_vars(dd), dd$dummies)
     if (length(cv) == 0) return(p(class = "param-note", l$order_none))
     sel <- keep_sel("order_var", cv, cv[1])
     tagList(
@@ -3151,9 +3270,22 @@ server <- function(input, output, session) {
   })
   output$cat_editor <- renderUI({
     l <- L(); dd <- dat(); v <- input$order_var
-    req(v, v %in% names(dd$cats))
+    req(v, v %in% names(dd$cats), !v %in% dd$dummies)
     is_text <- !is.numeric(data0()[[v]])
     conv <- v %in% dd$converted
+    # dummy (0/1) for one category against the rest; default code 1: the second category
+    clev <- levels(dd$cats[[v]])
+    mine <- vapply(dummies(), function(s) identical(s$src, v) && s$cat %in% clev, logical(1))
+    made <- dd$dummies[dd$dummies %in% vapply(dummies()[mine], function(s) sprintf(l$dummy_name, v, s$cat), character(1))]
+    dummy_ui <- if (length(clev) >= 2) tagList(
+      hr(),
+      div(class = "form-head", tags$b(l$dummy_head)),
+      selectInput("dummy_cat", l$dummy_cat, choices = clev, selected = clev[2]),
+      div(actionButton("dummy_make", l$dummy_make, class = "btn-primary btn-sm"),
+          if (length(made)) actionButton("dummy_remove", l$dummy_remove, class = "btn-outline-secondary btn-sm")),
+      div(class = "param-note", style = "margin-top: 0.4rem;", l$dummy_note),
+      if (length(made)) div(class = "param-note", sprintf(l$dummy_exists, paste(made, collapse = "; ")))
+    )
     if (is_text && !conv) {
       lv <- levels(dd$cats[[v]])
       return(tagList(
@@ -3163,7 +3295,8 @@ server <- function(input, output, session) {
             actionButton("order_reset", l$order_reset, class = "btn-outline-secondary btn-sm")),
         hr(),
         input_switch("codes_switch", sprintf(l$codes_switch, length(lv)), value = FALSE),
-        div(class = "param-note", sprintf(l$note_codes, length(lv)))
+        div(class = "param-note", sprintf(l$note_codes, length(lv))),
+        dummy_ui
       ))
     }
     cd <- dd$codes[[v]]; lab <- dd$labels[[v]]
@@ -3179,7 +3312,8 @@ server <- function(input, output, session) {
       div(class = "param-note", style = "margin-top: 0.4rem;", l$note_labels),
       if (conv) tagList(hr(),
                         input_switch("codes_switch", sprintf(l$codes_switch, length(cd)), value = TRUE),
-                        div(class = "param-note", sprintf(l$note_codes, length(cd))))
+                        div(class = "param-note", sprintf(l$note_codes, length(cd)))),
+      dummy_ui
     )
   })
   output$order_msg_ui <- renderUI({
@@ -3223,6 +3357,19 @@ server <- function(input, output, session) {
     }
     labs <- labels_rv(); labs[[v]] <- lab; labels_rv(labs); order_msg("")
   })
+  observeEvent(input$dummy_make, {
+    v <- input$order_var; dd <- dat(); ct <- input$dummy_cat
+    req(v %in% names(dd$cats), ct %in% levels(dd$cats[[v]]))
+    ds <- dummies()
+    if (any(vapply(ds, function(s) identical(s$src, v) && identical(s$cat, ct), logical(1)))) {
+      order_msg(L()$dummy_dup); return()
+    }
+    dummies(c(ds, list(list(src = v, cat = ct)))); order_msg("")
+  })
+  observeEvent(input$dummy_remove, {
+    v <- input$order_var; req(v)
+    dummies(Filter(function(s) !identical(s$src, v), dummies())); order_msg("")
+  })
   observeEvent(input$labels_reset, {
     v <- input$order_var; req(v)
     labs <- labels_rv(); labs[[v]] <- character(0); labels_rv(labs); order_msg("")
@@ -3237,6 +3384,8 @@ server <- function(input, output, session) {
     l <- L(); r <- raw()
     validate(need(isTRUE(r$ok), data_msg(r, l)))
     d <- utils::head(data0(), max_preview)
+    dd <- tryCatch(dat(), error = function(e) NULL)
+    if (!is.null(dd)) for (nm in dd$dummies) d[[nm]] <- utils::head(dd$data[[nm]], max_preview)
     num <- which(vapply(d, is.numeric, logical(1)))
     out <- as.data.frame(lapply(d, function(x) {
       s <- if (is.numeric(x)) fmt_short(x, l$dec, 8) else as.character(x)
@@ -3662,6 +3811,16 @@ server <- function(input, output, session) {
     first_num <- if (is.null(v$split)) 1 else 2
     notes <- c(l$sc_notes, if (spear) l$sc_note_rho, if (est) l$sc_note_ci, if (est && spear) l$sc_note_ci_rho,
                if (est && identical(input$sc_line, "lm") && isTRUE(input$sc_band)) l$sc_note_band)
+    xd <- isTRUE(v$dd$levels[v$xv] == "dummy"); yd <- isTRUE(v$dd$levels[v$yv] == "dummy")
+    if (xd) {
+      if (is.null(v$split)) {
+        lab <- v$dd$labels[[v$xv]]; num <- function(a) sub("^-", "\u2212", fmt_fixed(a, d, l$dec))
+        m0 <- mean(sd$y[sd$x == 0]); m1 <- mean(sd$y[sd$x == 1])
+        notes <- c(notes, sprintf(l$sc_note_dummy, v$yv, num(m0), lab[["0"]], num(m1), lab[["1"]], num(m1 - m0)))
+      } else notes <- c(notes, l$sc_note_dummy_split)
+    }
+    if (yd) notes <- c(notes, l$sc_note_dummy_y)
+    if (xd || yd) notes <- c(notes, l$sc_note_dummy_jitter)
     ordv <- intersect(c(v$xv, v$yv), names(v$dd$levels)[v$dd$levels == "ordinal"])
     warn <- if (length(ordv) && !spear) sprintf(l$sc_note_ordinal, paste(ordv, collapse = ", "))
     tagList(
